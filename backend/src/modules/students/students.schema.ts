@@ -40,3 +40,5 @@ export const listStudentsQuery = paginationSchema.extend({
 });
 
 export type ListStudentsQuery = z.infer<typeof listStudentsQuery>;
+
+export const enrollSchema = z.object({ courseId: z.string().uuid("Invalid course id") });

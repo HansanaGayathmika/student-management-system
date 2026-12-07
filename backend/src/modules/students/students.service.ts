@@ -140,3 +140,34 @@ export async function deleteStudent(id: string) {
   // Deleting the User cascades to the Student, their enrollments and tokens
   await prisma.user.delete({ where: { id: student.userId } });
 }
+
+export async function enrollStudent(studentId: string, courseId: string) {
+  const [student, course] = await Promise.all([
+    prisma.student.findUnique({ where: { id: studentId } }),
+    prisma.course.findUnique({ where: { id: courseId } }),
+  ]);
+  if (!student) throw new AppError(404, "Student not found");
+  if (!course) throw new AppError(404, "Course not found");
+
+  const existing = await prisma.enrollment.findUnique({
+    where: { studentId_courseId: { studentId, courseId } },
+  });
+  if (existing) throw new AppError(409, "Student is already enrolled in this course");
+
+  return prisma.enrollment.create({
+    data: { studentId, courseId },
+    select: {
+      id: true,
+      enrolledAt: true,
+      course: { select: { id: true, code: true, title: true } },
+    },
+  });
+}
+
+export async function unenrollStudent(studentId: string, courseId: string) {
+  const existing = await prisma.enrollment.findUnique({
+    where: { studentId_courseId: { studentId, courseId } },
+  });
+  if (!existing) throw new AppError(404, "Enrollment not found");
+  await prisma.enrollment.delete({ where: { id: existing.id } });
+}

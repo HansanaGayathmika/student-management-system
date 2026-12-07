@@ -29,3 +29,17 @@ export async function remove(req: Request, res: Response) {
   await service.deleteStudent(id);
   res.status(204).send();
 }
+
+export async function enroll(req: Request, res: Response) {
+  const { id } = idParamSchema.parse(req.params);
+  const enrollment = await service.enrollStudent(id, req.body.courseId);
+  res.status(201).json({ status: "success", data: enrollment });
+}
+
+export async function unenroll(req: Request, res: Response) {
+  const { id, courseId } = req.params as { id: string; courseId: string };
+  idParamSchema.parse({ id });
+  idParamSchema.parse({ id: courseId });
+  await service.unenrollStudent(id, courseId);
+  res.status(204).send();
+}
