@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/errorHandler";
+import { authRouter } from "./modules/auth/auth.routes";
 
 export const app = express();
 
@@ -21,7 +22,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
-// Feature routes get mounted here in later steps
+app.use("/api/auth", authRouter);
 
 app.use(notFound);
 app.use(errorHandler);
