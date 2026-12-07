@@ -6,6 +6,7 @@ import { env } from "./config/env";
 import { errorHandler, notFound } from "./middleware/errorHandler";
 import { authRouter } from "./modules/auth/auth.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
+import { portalRouter } from "./modules/student-portal/portal.routes";
 
 export const app = express();
 
@@ -28,6 +29,7 @@ app.use("/api/auth", authRouter);
 
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/student", portalRouter);
 
 app.use(notFound);
 app.use(errorHandler);
