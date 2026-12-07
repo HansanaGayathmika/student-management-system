@@ -25,8 +25,9 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth", authRouter);
 
-app.use(notFound);
-app.use(errorHandler);
 
 app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
+
+app.use(notFound);
+app.use(errorHandler);
