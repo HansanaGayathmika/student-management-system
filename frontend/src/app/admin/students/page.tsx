@@ -238,12 +238,7 @@ export default function StudentsPage() {
                       >
                         Edit
                       </button>
-                      <button
-                        onClick={() => setEditing(s)}
-                        className="font-medium text-blue-600 hover:underline"
-                      >
-                        Edit
-                      </button>
+                      
                       <button
                         onClick={() => {
                           setDeleteError("");
