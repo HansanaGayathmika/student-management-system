@@ -9,7 +9,11 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npx prisma generate && npm run build
+
+# Placeholder only so the Prisma config can load while building.
+# The real DATABASE_URL is provided by docker-compose at runtime.
+ARG DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/placeholder"
+RUN DATABASE_URL="$DATABASE_URL" npx prisma generate && npm run build
 
 ENV NODE_ENV=production
 EXPOSE 5000
