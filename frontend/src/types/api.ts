@@ -60,3 +60,24 @@ export type StudentDetail = Student & {
     course: { id: string; code: string; title: string; credits: number };
   }[];
 };
+
+export type StudentProfile = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  phone: string | null;
+  address: string | null;
+  dateOfBirth: string | null;
+  createdAt: string;
+  user: { email: string };
+  _count: { enrollments: number };
+};
+
+export type MyCourse = {
+  id: string;
+  code: string;
+  title: string;
+  description: string | null;
+  credits: number;
+  enrolledAt: string;
+};
