@@ -7,7 +7,7 @@ const COOKIE_NAME = "refreshToken";
 
 const cookieOptions = {
   httpOnly: true,
-  secure: env.NODE_ENV === "production",
+  secure: env.COOKIE_SECURE ? env.COOKIE_SECURE === "true" : env.NODE_ENV === "production",
   sameSite: "lax" as const,
   path: "/api/auth", // cookie is only sent to auth endpoints
 };
