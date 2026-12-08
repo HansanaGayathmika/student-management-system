@@ -1,5 +1,7 @@
 # Student Management System
 
+![CI](https://github.com/HansanaGayathmika/student-management-system/actions/workflows/ci.yml/badge.svg)
+
 A full-stack web application where users sign in with JWT authentication and admins manage students and courses through an admin panel. Built for the YMBA FutureGen technical assessment.
 
 ## Features
