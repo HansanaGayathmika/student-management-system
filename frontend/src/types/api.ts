@@ -53,3 +53,10 @@ export type DashboardStats = {
     _count: { enrollments: number };
   }[];
 };
+
+export type StudentDetail = Student & {
+  enrollments: {
+    enrolledAt: string;
+    course: { id: string; code: string; title: string; credits: number };
+  }[];
+};
