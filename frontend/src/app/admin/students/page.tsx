@@ -7,6 +7,7 @@ import { Pagination } from "@/components/ui/Pagination";
 import { ApiError, apiFetch } from "@/lib/api";
 import { useDebounce } from "@/lib/useDebounce";
 import type { Course, Meta, Paginated, Student } from "@/types/api";
+import Link from "next/link";
 
 const SORTS = [
   { value: "createdAt:desc", label: "Newest first" },
@@ -225,6 +226,18 @@ export default function StudentsPage() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-3">
+                      <Link
+                        href={`/admin/students/${s.id}`}
+                        className="font-medium text-gray-700 hover:underline"
+                      >
+                        View
+                      </Link>
+                      <button
+                        onClick={() => setEditing(s)}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
+                        Edit
+                      </button>
                       <button
                         onClick={() => setEditing(s)}
                         className="font-medium text-blue-600 hover:underline"
