@@ -27,6 +27,7 @@ jobs:
       - run: npx prisma generate
       - run: npx tsc --noEmit
       - run: npm run build
+      - run: npm test
 
   frontend:
     name: Frontend (typecheck, lint and build)
