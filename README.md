@@ -36,11 +36,11 @@ docker compose up --build
 
 On start, the backend applies the database migrations and seeds the data automatically. When the logs show `API running`, open:
 
-| What         | URL                            |
-| ------------ | ------------------------------ |
-| Web app      | http://localhost:3000          |
-| API          | http://localhost:5000/api      |
-| Swagger docs | http://localhost:5000/api/docs |
+| What             | URL                              |
+| ---------------- | -------------------------------- |
+| Web app          | http://localhost:3000            |
+| API health check | http://localhost:5000/api/health |
+| Swagger docs     | http://localhost:5000/api/docs   |
 
 Open the app as `localhost`, not `127.0.0.1` (CORS and cookies are tied to the hostname).
 
