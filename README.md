@@ -11,17 +11,18 @@ A full-stack web application where users sign in with JWT authentication and adm
 - **Admin panel:** dashboard statistics, student and course CRUD with search, filters, sorting and pagination, enrolling students in courses
 - **Student portal:** view and update own profile, see own courses, change password
 - **Backend:** REST API with Zod validation, central error handling, PostgreSQL with Prisma migrations and seed data
-- **Extras:** Swagger/OpenAPI docs, rate limiting, Docker setup
+- **Extras:** Swagger/OpenAPI docs, rate limiting, Docker setup, automated tests and a GitHub Actions CI pipeline
 
 ## Tech stack
 
-| Layer    | Technology                                       |
-| -------- | ------------------------------------------------ |
-| Frontend | Next.js (App Router), TypeScript, Tailwind CSS   |
-| Backend  | Node.js, Express 5, TypeScript, Zod              |
-| Database | PostgreSQL 16, Prisma ORM                        |
-| Auth     | JSON Web Tokens, bcrypt, httpOnly refresh cookie |
-| DevOps   | Docker, Docker Compose                           |
+| Layer          | Technology                                       |
+| -------------- | ------------------------------------------------ |
+| Frontend       | Next.js (App Router), TypeScript, Tailwind CSS   |
+| Backend        | Node.js, Express 5, TypeScript, Zod              |
+| Database       | PostgreSQL 16, Prisma ORM                        |
+| Auth           | JSON Web Tokens, bcrypt, httpOnly refresh cookie |
+| DevOps         | Docker, Docker Compose                           |
+| Testing and CI | Vitest, Supertest, GitHub Actions                |
 
 ## Quick start with Docker
 
@@ -34,13 +35,13 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 docker compose up --build
 ```
 
-On start, the backend applies the database migrations and seeds the data automatically. When the logs show `API running`, open:
+When the logs show `API running`, open **http://localhost:3000** in your browser. Log in with the test credentials below.
 
-| What             | URL                              |
-| ---------------- | -------------------------------- |
-| Web app          | http://localhost:3000            |
-| API health check | http://localhost:5000/api/health |
-| Swagger docs     | http://localhost:5000/api/docs   |
+| What                 | URL                              |
+| -------------------- | -------------------------------- |
+| Web app (start here) | http://localhost:3000            |
+| API health check     | http://localhost:5000/api/health |
+| Swagger docs         | http://localhost:5000/api/docs   |
 
 Open the app as `localhost`, not `127.0.0.1` (CORS and cookies are tied to the hostname).
 
@@ -107,27 +108,72 @@ Generate a secret with: `node -e "console.log(require('crypto').randomBytes(48).
 - **Raw OpenAPI JSON:** http://localhost:5000/api/docs.json (importable into Postman)
 - **Plain text reference:** [API.md](./API.md)
 
+## Tests and CI
+
+The backend has automated tests (Vitest and Supertest) that cover the security rules: authentication is required (401), roles are enforced (403), invalid input is rejected (400), a student cannot change `role` or `isActive`, and the token helpers behave correctly. The tests need no database.
+
+```bash
+cd backend
+npm test
+```
+
+A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `develop`:
+
+| Job      | Checks                                                 |
+| -------- | ------------------------------------------------------ |
+| Backend  | install, Prisma generate, type check, build, run tests |
+| Frontend | install, type check, lint, production build            |
+| Docker   | builds both images with `docker compose build`         |
+
 ## Project structure
 
 ```
 .
+├── .github/
+│   └── workflows/
+│       └── ci.yml            CI pipeline (GitHub Actions)
 ├── backend/
-│   ├── prisma/              schema, migrations, seed script
-│   └── src/
-│       ├── config/          validated environment config
-│       ├── middleware/      auth (authenticate/authorize), validation, errors, rate limits
-│       ├── modules/         auth, admin, students, courses, dashboard, student-portal
-│       ├── docs/            OpenAPI specification
-│       └── utils/           tokens, pagination, AppError
+│   ├── prisma/
+│   │   ├── migrations/       database migrations
+│   │   ├── schema.prisma     data model
+│   │   └── seed.ts           seed data (admin, students, courses)
+│   ├── src/
+│   │   ├── config/           validated environment config
+│   │   ├── docs/             OpenAPI specification (Swagger)
+│   │   ├── lib/              Prisma client
+│   │   ├── middleware/       auth, validation, errors, rate limits
+│   │   ├── modules/
+│   │   │   ├── auth/         login, refresh, logout, me
+│   │   │   ├── admin/        admin-only route group
+│   │   │   ├── students/     student CRUD and enrollment
+│   │   │   ├── courses/      course CRUD
+│   │   │   ├── dashboard/    statistics
+│   │   │   └── student-portal/  own profile, courses, password
+│   │   ├── tests/            automated API and token tests
+│   │   ├── utils/            tokens, pagination, AppError
+│   │   ├── app.ts            Express app
+│   │   └── server.ts         server startup
+│   ├── Dockerfile
+│   ├── prisma.config.ts
+│   └── vitest.config.mts
 ├── frontend/
-│   └── src/
-│       ├── app/             routes: login, admin/*, student/*
-│       ├── components/      forms, tables, modal, guards
-│       ├── context/         auth context
-│       └── lib/             API client, helpers
-├── docker-compose.yml
-└── .env.example
-```
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── login/        login page
+│   │   │   ├── admin/        dashboard, students, courses
+│   │   │   └── student/      my courses, my profile
+│   │   ├── components/       forms, modal, pagination, guards
+│   │   ├── context/          auth context
+│   │   ├── lib/              API client, helpers
+│   │   └── types/            TypeScript types
+│   └── Dockerfile
+├── API.md                    API reference
+├── docker-compose.yml        full stack: database, backend, frontend
+└── .env.example              environment variables for Docker
+├── API.md                    API reference
+├── README.md                 setup steps, credentials, environment variables
+├── docker-compose.yml        full stack: database, backend, frontend
+└── .env.example              environment variables for Docker
 
 ## Security design
 
@@ -149,3 +195,4 @@ Generate a secret with: `node -e "console.log(require('crypto').randomBytes(48).
 
 - Phone and address cannot be cleared in the admin student form (empty optional fields are not sent).
 - Rate limit counters are stored in memory, so they reset when the server restarts and are not shared between multiple instances.
+```
